@@ -184,11 +184,13 @@ def migrate(
                     on_progress=_on_progress,
                 )
 
+            verb = "would transfer" if job.dry_run else "transferred"
+            suffix_verb = "would keep as suffixed copies" if job.dry_run else "kept as suffixed copies"
             console.print(
                 f"[bold green]Job {job.id} finished ({job.status.value})[/bold green]: "
-                f"{job.completed_files} transferred ({_fmt_bytes(job.completed_bytes)}), "
+                f"{job.completed_files} {verb} ({_fmt_bytes(job.completed_bytes)}), "
                 f"{job.skipped_duplicates} exact duplicates skipped, "
-                f"{job.kept_with_suffix} kept as suffixed copies, "
+                f"{job.kept_with_suffix} {suffix_verb}, "
                 f"{job.failed_files} failed."
             )
         finally:
