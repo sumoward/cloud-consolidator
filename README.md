@@ -1,5 +1,9 @@
 # Cloud Consolidator
 
+[![CI](https://github.com/sumoward/cloud-consolidator/actions/workflows/ci.yml/badge.svg)](https://github.com/sumoward/cloud-consolidator/actions/workflows/ci.yml)
+[![License: MIT](https://img.shields.io/badge/License-MIT-1f7a4c.svg)](LICENSE)
+[![Python](https://img.shields.io/badge/Python-uv-3776ab.svg)](pyproject.toml)
+
 Open-source, non-destructive cloud-to-cloud migration and consolidation tool. Move and consolidate large libraries across **OneDrive**, **Google Drive**, **Dropbox**, and **Local Folders / Exports** (including Samsung Smart Switch & Google Takeout exports) with pre-flight inventory/quota checks, resumable chunked streaming, safe deduplication, and a local web UI.
 
 ## Core Guarantees
