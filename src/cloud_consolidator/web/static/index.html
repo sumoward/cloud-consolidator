@@ -1,0 +1,430 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Cloud Consolidator</title>
+  <style>
+    :root {
+      --bg: #0b1020;
+      --panel: #131b31;
+      --panel-alt: #1a2542;
+      --border: #263357;
+      --text: #e8eefc;
+      --muted: #93a4cc;
+      --accent: #4f8cff;
+      --accent-hover: #3b76e8;
+      --green: #30c48d;
+      --yellow: #f4b740;
+      --red: #f05252;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.5;
+    }
+    .container {
+      max-width: 1120px;
+      margin: 0 auto;
+      padding: 28px 20px 64px;
+    }
+    header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 24px;
+      gap: 16px;
+      flex-wrap: wrap;
+    }
+    h1 { margin: 0; font-size: 1.65rem; letter-spacing: -0.02em; }
+    .subtitle { color: var(--muted); font-size: 0.92rem; margin-top: 4px; }
+    .badge {
+      display: inline-block;
+      padding: 3px 10px;
+      border-radius: 999px;
+      font-size: 0.78rem;
+      font-weight: 600;
+      background: rgba(48, 196, 141, 0.16);
+      color: var(--green);
+      border: 1px solid rgba(48, 196, 141, 0.35);
+    }
+    .badge.warn { background: rgba(244, 183, 64, 0.16); color: var(--yellow); border-color: rgba(244, 183, 64, 0.35); }
+    .badge.muted { background: rgba(147, 164, 204, 0.14); color: var(--muted); border-color: var(--border); }
+    .badge.err { background: rgba(240, 82, 82, 0.16); color: var(--red); border-color: rgba(240, 82, 82, 0.35); }
+    section {
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 20px;
+      margin-bottom: 20px;
+    }
+    h2 { margin: 0 0 14px; font-size: 1.1rem; }
+    .provider-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(230px, 1fr));
+      gap: 14px;
+    }
+    .provider-card {
+      background: var(--panel-alt);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 14px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 10px;
+    }
+    .provider-card h3 { margin: 0 0 4px; font-size: 1rem; }
+    .provider-card p { margin: 0; font-size: 0.84rem; color: var(--muted); }
+    .row { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+    @media (max-width: 720px) { .row { grid-template-columns: 1fr; } }
+    label { display: block; font-size: 0.84rem; color: var(--muted); margin-bottom: 5px; }
+    select, input[type="text"] {
+      width: 100%;
+      padding: 9px 12px;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      background: var(--bg);
+      color: var(--text);
+      font-size: 0.92rem;
+    }
+    .controls { display: flex; gap: 12px; align-items: center; margin-top: 16px; flex-wrap: wrap; }
+    button {
+      padding: 9px 16px;
+      border-radius: 8px;
+      border: 1px solid transparent;
+      font-weight: 600;
+      font-size: 0.88rem;
+      cursor: pointer;
+      background: var(--accent);
+      color: #fff;
+    }
+    button:hover { background: var(--accent-hover); }
+    button.secondary { background: var(--panel-alt); border-color: var(--border); color: var(--text); }
+    button.secondary:hover { border-color: var(--accent); }
+    button.danger { background: rgba(240, 82, 82, 0.18); border-color: rgba(240, 82, 82, 0.4); color: var(--red); }
+    button:disabled { opacity: 0.5; cursor: not-allowed; }
+    .stats {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(170px, 1fr));
+      gap: 12px;
+      margin-top: 12px;
+    }
+    .stat {
+      background: var(--panel-alt);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 12px;
+    }
+    .stat .label { font-size: 0.78rem; color: var(--muted); }
+    .stat .val { font-size: 1.25rem; font-weight: 700; margin-top: 2px; }
+    .warnings {
+      margin-top: 12px;
+      padding: 12px;
+      border-radius: 8px;
+      background: rgba(244, 183, 64, 0.12);
+      border: 1px solid rgba(244, 183, 64, 0.35);
+      color: var(--yellow);
+      font-size: 0.86rem;
+    }
+    .progress-bar {
+      width: 100%;
+      height: 10px;
+      border-radius: 999px;
+      background: var(--bg);
+      overflow: hidden;
+      margin: 10px 0;
+    }
+    .progress-fill { height: 100%; background: var(--green); transition: width 0.25s ease; }
+    table { width: 100%; border-collapse: collapse; font-size: 0.86rem; margin-top: 10px; }
+    th, td { text-align: left; padding: 8px 10px; border-bottom: 1px solid var(--border); }
+    th { color: var(--muted); font-weight: 600; }
+    .mono { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 0.8rem; }
+    .error-box {
+      padding: 10px 14px;
+      border-radius: 8px;
+      background: rgba(240, 82, 82, 0.14);
+      border: 1px solid rgba(240, 82, 82, 0.4);
+      color: var(--red);
+      margin-top: 12px;
+      font-size: 0.88rem;
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <header>
+      <div>
+        <h1>Cloud Consolidator</h1>
+        <div class="subtitle">Non-destructive cloud-to-cloud migration with pre-flight inventory, quota checks &amp; safe deduplication</div>
+      </div>
+      <span class="badge">Source Read-Only Guarantee</span>
+    </header>
+
+    <section>
+      <h2>1. Connect Storage Accounts</h2>
+      <div id="provider-grid" class="provider-grid">Loading providers...</div>
+    </section>
+
+    <section>
+      <h2>2. Plan &amp; Pre-flight Check</h2>
+      <div class="row">
+        <div>
+          <label for="source-provider">Source Provider (read-only)</label>
+          <select id="source-provider"></select>
+          <label for="source-path" style="margin-top: 10px;">Source Folder Path</label>
+          <input id="source-path" type="text" value="/" placeholder="/Pictures or /path/to/folder" />
+        </div>
+        <div>
+          <label for="dest-provider">Destination Provider</label>
+          <select id="dest-provider"></select>
+          <label for="dest-path" style="margin-top: 10px;">Destination Folder Path</label>
+          <input id="dest-path" type="text" value="/Migrated" placeholder="/Migrated/OneDrive or /path/to/dest" />
+        </div>
+      </div>
+      <div class="controls">
+        <button id="btn-preflight" class="secondary">Run Pre-flight Inventory &amp; Quota Check</button>
+        <button id="btn-start">Start Migration</button>
+        <label style="display:flex; align-items:center; gap:6px; margin:0; cursor:pointer;">
+          <input id="dry-run" type="checkbox" /> Dry run (plan &amp; dedupe only, no upload)
+        </label>
+      </div>
+      <div id="plan-error"></div>
+      <div id="preflight-output"></div>
+    </section>
+
+    <section>
+      <h2>3. Migration Jobs &amp; Audit Log</h2>
+      <div id="jobs-output">No migration jobs yet.</div>
+      <div id="items-output"></div>
+    </section>
+  </div>
+
+  <script>
+    const fmtBytes = (n) => {
+      if (n === null || n === undefined) return "Unknown";
+      let v = Number(n);
+      for (const u of ["B", "KiB", "MiB", "GiB", "TiB"]) {
+        if (Math.abs(v) < 1024) return `${v.toFixed(2)} ${u}`;
+        v /= 1024;
+      }
+      return `${v.toFixed(2)} PiB`;
+    };
+
+    let selectedJobId = null;
+
+    async function loadProviders() {
+      const res = await fetch("/api/providers");
+      const list = await res.json();
+      const grid = document.getElementById("provider-grid");
+      const srcSel = document.getElementById("source-provider");
+      const dstSel = document.getElementById("dest-provider");
+      const prevSrc = srcSel.value;
+      const prevDst = dstSel.value;
+
+      grid.innerHTML = list.map((p) => {
+        const statusBadge = p.connected
+          ? `<span class="badge">Connected</span>`
+          : p.configured
+            ? `<span class="badge warn">Ready to connect</span>`
+            : `<span class="badge muted">Needs .env credentials</span>`;
+
+        let action = "";
+        if (p.auth_type === "oauth2") {
+          if (p.connected) {
+            action = `<button class="secondary" onclick="disconnectProvider('${p.id}')">Disconnect</button>`;
+          } else {
+            action = `<button ${p.configured ? "" : "disabled"} onclick="window.location='/oauth/start/${p.id}'">Connect ${p.name}</button>`;
+          }
+        }
+        return `
+          <div class="provider-card">
+            <div>
+              <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;">
+                <h3>${p.name}</h3>
+                ${statusBadge}
+              </div>
+              <p>${p.description}</p>
+              ${p.account_label ? `<p class="mono" style="margin-top:6px;">${p.account_label}</p>` : ""}
+            </div>
+            <div>${action}</div>
+          </div>
+        `;
+      }).join("");
+
+      const options = list.map((p) => `<option value="${p.id}">${p.name} (${p.connected ? "connected" : "not connected"})</option>`).join("");
+      srcSel.innerHTML = options;
+      dstSel.innerHTML = options;
+      srcSel.value = prevSrc || "onedrive";
+      dstSel.value = prevDst || "gdrive";
+    }
+
+    async function disconnectProvider(id) {
+      await fetch(`/api/providers/${id}/disconnect`, { method: "POST" });
+      await loadProviders();
+    }
+
+    function showPlanError(msg) {
+      document.getElementById("plan-error").innerHTML = msg ? `<div class="error-box">${msg}</div>` : "";
+    }
+
+    document.getElementById("btn-preflight").addEventListener("click", async () => {
+      showPlanError("");
+      const out = document.getElementById("preflight-output");
+      out.innerHTML = `<p class="subtitle">Scanning source inventory and destination quota...</p>`;
+      try {
+        const res = await fetch("/api/preflight", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            source_provider: document.getElementById("source-provider").value,
+            source_path: document.getElementById("source-path").value,
+            dest_provider: document.getElementById("dest-provider").value,
+            dest_path: document.getElementById("dest-path").value,
+          }),
+        });
+        const data = await res.json();
+        if (!res.ok) throw new Error(data.detail || "Pre-flight failed");
+        const inv = data.source_inventory;
+        const q = data.dest_quota;
+        const spaceBadge = data.enough_space === true
+          ? `<span class="badge">Enough space</span>`
+          : data.enough_space === false
+            ? `<span class="badge err">Insufficient space</span>`
+            : `<span class="badge muted">Quota unknown</span>`;
+        const warnHtml = data.warnings.length
+          ? `<div class="warnings"><strong>Heads-up:</strong><ul>${data.warnings.map((w) => `<li>${w}</li>`).join("")}</ul></div>`
+          : "";
+        out.innerHTML = `
+          <div class="stats">
+            <div class="stat"><div class="label">Source Files</div><div class="val">${inv.total_files.toLocaleString()}</div><div class="label">${inv.total_folders.toLocaleString()} folders</div></div>
+            <div class="stat"><div class="label">Source Size</div><div class="val">${fmtBytes(inv.total_bytes)}</div><div class="label">${inv.photo_count.toLocaleString()} photos, ${inv.video_count.toLocaleString()} videos</div></div>
+            <div class="stat"><div class="label">Est. Exact Duplicates</div><div class="val">${data.estimated_duplicates.toLocaleString()}</div><div class="label">Will skip safely</div></div>
+            <div class="stat"><div class="label">Est. Transfer</div><div class="val">${fmtBytes(data.estimated_transfer_bytes)}</div><div class="label">${data.estimated_transfer_files.toLocaleString()} files</div></div>
+            <div class="stat"><div class="label">Destination Free Space</div><div class="val">${fmtBytes(q.free_bytes)}</div><div style="margin-top:4px;">${spaceBadge}</div></div>
+          </div>
+          ${warnHtml}
+        `;
+      } catch (err) {
+        out.innerHTML = "";
+        showPlanError(err.message);
+      }
+    });
+
+    document.getElementById("btn-start").addEventListener("click", async () => {
+      showPlanError("");
+      try {
+        const res = await fetch("/api/jobs", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            source_provider: document.getElementById("source-provider").value,
+            source_path: document.getElementById("source-path").value,
+            dest_provider: document.getElementById("dest-provider").value,
+            dest_path: document.getElementById("dest-path").value,
+            dry_run: document.getElementById("dry-run").checked,
+          }),
+        });
+        const data = await res.json();
+        if (!res.ok) throw new Error(data.detail || "Could not start job");
+        selectedJobId = data.id;
+        await loadJobs();
+      } catch (err) {
+        showPlanError(err.message);
+      }
+    });
+
+    async function pauseJob(id) {
+      await fetch(`/api/jobs/${id}/pause`, { method: "POST" });
+      await loadJobs();
+    }
+
+    async function resumeJob(id) {
+      await fetch(`/api/jobs/${id}/resume`, { method: "POST" });
+      await loadJobs();
+    }
+
+    async function inspectJob(id) {
+      selectedJobId = id;
+      const res = await fetch(`/api/jobs/${id}/items?limit=100`);
+      const items = await res.json();
+      const box = document.getElementById("items-output");
+      if (!items.length) {
+        box.innerHTML = `<p class="subtitle">No file records yet for job ${id}.</p>`;
+        return;
+      }
+      box.innerHTML = `
+        <h3 style="margin-top:18px;font-size:0.98rem;">File Audit Log — Job <span class="mono">${id}</span></h3>
+        <table>
+          <thead><tr><th>Source Path</th><th>Target Path</th><th>Size</th><th>Status</th><th>Decision</th></tr></thead>
+          <tbody>
+            ${items.map((it) => `
+              <tr>
+                <td class="mono">${it.relative_path}</td>
+                <td class="mono">${it.target_path}</td>
+                <td>${fmtBytes(it.size)}</td>
+                <td><span class="badge ${it.status === "failed" ? "err" : it.status === "completed" ? "" : "muted"}">${it.status}</span></td>
+                <td>${it.dedupe_reason || it.error_message || "-"}</td>
+              </tr>
+            `).join("")}
+          </tbody>
+        </table>
+      `;
+    }
+
+    async function loadJobs() {
+      const res = await fetch("/api/jobs");
+      const list = await res.json();
+      const box = document.getElementById("jobs-output");
+      if (!list.length) {
+        box.innerHTML = `<p class="subtitle">No migration jobs yet.</p>`;
+        return;
+      }
+      box.innerHTML = list.map((j) => {
+        const done = j.completed_files + j.skipped_duplicates + j.skipped_special + j.failed_files;
+        const pct = j.total_files ? Math.min(100, Math.round((done / j.total_files) * 100)) : 0;
+        const controls = j.status === "running"
+          ? `<button class="danger" onclick="pauseJob('${j.id}')">Pause</button>`
+          : (j.status === "paused" || j.status === "failed")
+            ? `<button onclick="resumeJob('${j.id}')">Resume</button>`
+            : "";
+        return `
+          <div class="provider-card" style="margin-bottom:12px;">
+            <div style="display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;">
+              <div>
+                <strong>${j.source_provider}:${j.source_path} &rarr; ${j.dest_provider}:${j.dest_path}</strong>
+                <span class="mono" style="margin-left:8px;color:var(--muted);">#${j.id}</span>
+                ${j.dry_run ? `<span class="badge warn" style="margin-left:6px;">dry-run</span>` : ""}
+              </div>
+              <div style="display:flex;gap:8px;align-items:center;">
+                <span class="badge ${j.status === "failed" ? "err" : j.status === "completed" ? "" : "warn"}">${j.status}</span>
+                ${controls}
+                <button class="secondary" onclick="inspectJob('${j.id}')">Audit Log</button>
+              </div>
+            </div>
+            <div class="progress-bar"><div class="progress-fill" style="width:${pct}%"></div></div>
+            <div class="subtitle">
+              ${j.completed_files.toLocaleString()} transferred (${fmtBytes(j.completed_bytes)}) &middot;
+              ${j.skipped_duplicates.toLocaleString()} exact dupes skipped &middot;
+              ${j.kept_with_suffix.toLocaleString()} kept with suffix &middot;
+              ${j.failed_files.toLocaleString()} failed
+              ${j.error_message ? `<div class="error-box">${j.error_message}</div>` : ""}
+            </div>
+          </div>
+        `;
+      }).join("");
+
+      if (selectedJobId) {
+        await inspectJob(selectedJobId);
+      }
+    }
+
+    loadProviders();
+    loadJobs();
+    setInterval(loadJobs, 3000);
+  </script>
+</body>
+</html>
