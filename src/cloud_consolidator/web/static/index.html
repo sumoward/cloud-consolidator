@@ -407,9 +407,9 @@
             </div>
             <div class="progress-bar"><div class="progress-fill" style="width:${pct}%"></div></div>
             <div class="subtitle">
-              ${j.completed_files.toLocaleString()} transferred (${fmtBytes(j.completed_bytes)}) &middot;
-              ${j.skipped_duplicates.toLocaleString()} exact dupes skipped &middot;
-              ${j.kept_with_suffix.toLocaleString()} kept with suffix &middot;
+              ${j.completed_files.toLocaleString()} ${j.dry_run ? "would transfer" : "transferred"} (${fmtBytes(j.completed_bytes)}) &middot;
+              ${j.skipped_duplicates.toLocaleString()} exact dupes ${j.dry_run ? "would skip" : "skipped"} &middot;
+              ${j.kept_with_suffix.toLocaleString()} ${j.dry_run ? "would keep with suffix" : "kept with suffix"} &middot;
               ${j.failed_files.toLocaleString()} failed
               ${j.error_message ? `<div class="error-box">${j.error_message}</div>` : ""}
             </div>
